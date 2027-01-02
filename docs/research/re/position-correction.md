@@ -72,7 +72,7 @@ two are the reference the gaps are measured against.
 | anything else | 15 | `0x4805b5` |
 
 `client_playerno` (`FUN_00463dd0`, collision.md:1111) names the client's own player, and the base for
-that unit comes from `unit+0x10`: 1 gives 3 (walking), 3 gives 7 (running), and the rest give 5. Each
+that unit comes from `unit+0x10`: 1 gives 3 (standing outside a town, NU), 3 gives 7 (running, RN), and the rest give 5, a walk (2, 6) too. Each
 of the three then adds `(ping + 0x32) >> 7` with the ping from `FUN_0044ce60` (net-packets.md's ping
 getter); the shift is a logical `SHR`, so a wrapped ping adds a large term.
 

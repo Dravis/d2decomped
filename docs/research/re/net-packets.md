@@ -116,7 +116,7 @@ packet reports where a unit is. Nothing happens within a tolerance
 
 | Unit | Tolerance |
 |---|---|
-| Own player | (ping `FUN_0044ce60` + 50) / 128, plus 3 walking, 7 running, else 5 |
+| Own player | (ping `FUN_0044ce60` + 50) / 128, plus 3 standing outside a town (mode 1, NU), 7 running (3, RN), else 5 |
 | Other players | 15 |
 | Monsters | 15; 5 or 7 while moving |
 | a = 1 / a = 2 | 10 / 0 (always) |

@@ -24,7 +24,7 @@ The tolerance is in subtiles and depends on who the unit is:
 |---|---|
 | `a` == 1 | 10 |
 | `a` == 2 | 0 |
-| the client's own player | (ping + 50) >> 7, plus 3 walking, 7 running, else 5 |
+| the client's own player | (ping + 50) >> 7, plus 3 standing (mode 1), 7 running (3), else 5 |
 | a monster (`unit+0` == 1) with `unit+0x10` in 3..11 | 5 for 3..5, else 7 |
 | anything else | 15 |
 
