@@ -231,6 +231,8 @@ auto World::view() const -> View {
                 view.pets.back().npc.colour = monster_colour(pet.monster, true);
             }
         const auto hostile_to = [&](const Player& other) { return actor->relations.get(actor->id, other.id, d2d::rules::kRelationHostile) != 0; };
+        // A pet's colour goes by its owner's word toward us, not ours toward it (FUN_004791b0: FUN_004dc440(owner, us, 8)).
+        const auto hostile_to_us = [&](const Player& other) { return other.relations.get(other.id, actor->id, d2d::rules::kRelationHostile) != 0; };
         for (const auto& player : players) {                  // the party's mercs and summons, as ours
             if (player.get() == actor || !here(*player)) continue;   // split levels: this level's party
             if (player->merc && player->merc_npc) {                // its life isn't shown (our own pets' portraits only)
@@ -248,7 +250,7 @@ auto World::view() const -> View {
                                                 std::clamp(pet.monster.hit_points * 100 / std::max(pet.monster.stats.hit_points, 1), 0, 100), pet.monster.one_shots, 0,
                                                 pet_states(pet, *player),
                                                 pet.monster.id, std::uint32_t(player->id), pet.monster.type, pet_fade(pet) });
-                    view.party_pets.back().npc.colour = monster_colour(pet.monster, !hostile_to(*player));
+                    view.party_pets.back().npc.colour = monster_colour(pet.monster, !hostile_to_us(*player));
                 }
         }
         // Run on draws RN only while they walk and have stamina (FUN_0057f090), as our own player.

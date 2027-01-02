@@ -51,8 +51,14 @@ int main() try {
     assert(friends.pets.size() == 2 && friends.party_pets.size() == 2);
     assert(friends.pets[0].npc.colour == 1 && friends.pets[1].npc.colour == 3);
     assert(friends.party_pets[0].npc.colour == 1 && friends.party_pets[1].npc.colour == 3);
+    // Our own hostility toward the owner alone changes nothing; the owner's toward us does (FUN_004791b0).
     self.relations.add(self.id, other.id, false);
     self.relations.set(self.id, other.id, d2d::rules::kRelationHostile, true);
+    const auto ours_only = world.view();
+    assert(ours_only.party_pets[0].npc.colour == 1 && ours_only.party_pets[1].npc.colour == 3);
+    self.relations.set(self.id, other.id, d2d::rules::kRelationHostile, false);
+    other.relations.add(other.id, self.id, false);
+    other.relations.set(other.id, self.id, d2d::rules::kRelationHostile, true);
     const auto foes = world.view();
     assert(foes.pets[0].npc.colour == 1 && foes.party_pets[0].npc.colour == 0 && foes.party_pets[1].npc.colour == 3);
 
