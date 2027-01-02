@@ -14,7 +14,7 @@
 
 namespace d2d::net::d2gs::s2c {
 
-// 0x95 / 0x96: where the host's copy of us is walking to; own_vitals (s2c.hpp) has the place it is at.
+// 0x95 / 0x96: as far behind the host's copy of us as where it's walking to is ahead; own_vitals (s2c.hpp) has its place.
 auto own_goal(std::span<const std::uint8_t> packet) -> std::optional<std::pair<std::uint16_t, std::uint16_t>>;
 
 // 0x16: where the players near us stand.

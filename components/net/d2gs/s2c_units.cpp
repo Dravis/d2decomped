@@ -17,7 +17,8 @@
 namespace d2d::net::d2gs::s2c {
 
 // FUN_0045db20 (0x95) and FUN_0045dc50 (0x96) end in the correction FUN_004804e0(the player, x, y, 0, x + dx, y + dy);
-// dx and dy are the packet's last two bytes, negative above 0x80 (0x80 itself is +128), the sums 16 bits. Before it
+// dx and dy are the packet's last two bytes, negative above 0x80 (0x80 itself is +128), the sums 16 bits. The host
+// sends its place less its path's end (FUN_00548760, 0x548831), so the sum is that end mirrored, not the end. Before it
 // they set stats 6, 8 and 10 (0x96: 10) to own_vitals' values << 8. After it 0x95 raises a player in mode 0x11 when the
 // life isn't 0 (480e70 mode 5, 4647d0); d2d's NetGame takes the 0x15 for that.
 auto own_goal(std::span<const std::uint8_t> packet) -> std::optional<std::pair<std::uint16_t, std::uint16_t>> {
