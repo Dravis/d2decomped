@@ -122,7 +122,7 @@ struct NetGame {
     // `item`: the host's id of a charged entry's item (0x3c's second dword; none -1).
     auto hand(int skill, bool left) -> void;   // the host's right or left skill (0x3c), no cast
     auto skill_at(int skill, bool left, float subtile_x, float subtile_y, std::uint32_t item = 0xffffffff) -> void;
-    auto skill_on(int skill, bool left, int type, std::uint32_t id, std::uint32_t item = 0xffffffff) -> void;
+    auto skill_on(int skill, bool left, int type, std::uint32_t id, std::uint32_t item = 0xffffffff, bool stand = false) -> void;   // stand: shift held, no walk up to it
     auto interact(int type, std::uint32_t id) -> void;
     auto waypoint(std::uint32_t id, int level) -> void;
     auto pick_up(std::uint32_t id, bool to_cursor = false) -> void;   // to_cursor: the inventory open (0x16's third word)

@@ -383,7 +383,7 @@ auto ClientSession::send(const Command& command) -> void {
             // the host's do 57 takes it (FUN_005c32a0), nothing plays here.
             if (use->unit >= 0 && use->unit_type == 4 && net_game->ground.contains(std::uint32_t(use->unit))) {
                 net_attack = -1;
-                net_game->skill_on(use->skill, use->left, 4, std::uint32_t(use->unit), item);
+                net_game->skill_on(use->skill, use->left, 4, std::uint32_t(use->unit), item, use->stand);
                 spend_charge();
                 return;
             }
@@ -394,7 +394,7 @@ auto ClientSession::send(const Command& command) -> void {
                 // target again once the swing here is over, as game.exe's
                 // client, which runs its own copy of the mode.
                 const bool again = use->unit == net_attack && use->unit_type == net_attack_type && use->skill == net_attack_skill;
-                if (!again || hero.pmode < 0) net_game->skill_on(use->skill, use->left, use->unit_type, std::uint32_t(use->unit), item);
+                if (!again || hero.pmode < 0) net_game->skill_on(use->skill, use->left, use->unit_type, std::uint32_t(use->unit), item, use->stand);
                 net_attack = use->unit;
                 net_attack_type = use->unit_type;
                 net_attack_skill = use->skill;
@@ -402,7 +402,7 @@ auto ClientSession::send(const Command& command) -> void {
                                                : merc_target                        ? view.merc->unit
                                                                                     : player_target->unit;
                 if (melee) {
-                    if (std::hypot(target_unit.x - hero.player.x, target_unit.y - hero.player.y) > 1.6f) net.send(cmd::Move{ target_unit.x, target_unit.y, use->left });
+                    if (!use->stand && std::hypot(target_unit.x - hero.player.x, target_unit.y - hero.player.y) > 1.6f) net.send(cmd::Move{ target_unit.x, target_unit.y, use->left });
                     else world.display_swing(use->skill, target_unit.x, target_unit.y, world_ms);
                     return;
                 }

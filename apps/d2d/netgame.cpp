@@ -1036,10 +1036,10 @@ auto NetGame::skill_at(int skill, bool left, float subtile_x, float subtile_y, s
     send({ d2d::net::d2gs::c2s::skill_at(left, std::uint16_t(subtile_x), std::uint16_t(subtile_y)) });
 }
 
-auto NetGame::skill_on(int skill, bool left, int type, std::uint32_t id, std::uint32_t item) -> void {
+auto NetGame::skill_on(int skill, bool left, int type, std::uint32_t id, std::uint32_t item, bool stand) -> void {
     if (session.state() != d2d::net::JoinState::InGame) return;
     select(skill, left, item);
-    send({ d2d::net::d2gs::c2s::skill_on(left, std::uint32_t(type), id) });
+    send({ d2d::net::d2gs::c2s::skill_on(left, std::uint32_t(type), id, stand) });
 }
 
 auto NetGame::interact(int type, std::uint32_t id) -> void {
