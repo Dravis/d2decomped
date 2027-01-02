@@ -13,6 +13,7 @@
 #include <d2gs/c2s_names.hpp>
 #include <d2gs/exe_tables.hpp>
 #include <d2gs/near_positions.hpp>
+#include <d2gs/own_place.hpp>
 #include <d2gs/s2c.hpp>
 #include <d2gs/s2c_names.hpp>
 #include <d2gs/s2c_units.hpp>
@@ -58,7 +59,7 @@ constexpr int kCloakOfShadowsState = 153;
 // The S->C ids NetGame acts on (the net log's "used").
 auto used_ids() -> std::bitset<256> {
     std::bitset<256> used;
-    for (const int id : { 0x89, 0x75, 0x7f, 0x8d, 0x10, 0x26, 0x5a, 0x01, 0x02, 0x03, 0x04, 0x06, 0x09, 0x27, 0x5d, 0x81, 0x9c, 0x9d, 0x42, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x0a, 0x0c, 0x0d, 0x0f, 0x15, 0x18, 0x0e, 0x28, 0x77, 0x78, 0x79, 0x82, 0x8b, 0x8c, 0x8e, 0x65, 0x2c, 0x51, 0x59, 0x5b, 0x5c, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x95, 0x96, 0xac, 0xab, 0xaf, 0xb3, 0xb4, 0x7a, 0x3e })
+    for (const int id : { 0x89, 0x75, 0x7f, 0x8d, 0x10, 0x26, 0x5a, 0x01, 0x02, 0x03, 0x04, 0x06, 0x09, 0x27, 0x5d, 0x81, 0x9c, 0x9d, 0x42, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x0a, 0x0c, 0x0d, 0x0f, 0x15, 0x18, 0x0e, 0x28, 0x77, 0x78, 0x79, 0x82, 0x8b, 0x8c, 0x8e, 0x65, 0x2c, 0x51, 0x59, 0x5b, 0x5c, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x95, 0x96, 0xac, 0xab, 0xaf, 0xb3, 0xb4, 0x7a, 0x3e, 0x8f })
         used.set(std::size_t(id));
     return used;
 }
@@ -144,6 +145,7 @@ auto NetGame::send(const std::vector<d2d::net::Bytes>& packets) -> void {
         if (packet == last_sent && now - last_sent_ms < 200) continue;
         last_sent = packet;
         last_sent_ms = now;
+        if (packet[0] == 0x6d) pinged_ms = now;
         log_packet("C>S", d2d::net::d2gs::c2s_name(packet[0]), packet);
         log.to_host(packet);
         if (auto sent = connection.send(packet); !sent) log.note("send failed: " + sent.error());
@@ -406,7 +408,7 @@ auto NetGame::handle(const d2d::net::Bytes& packet) -> void {
             auto& unit = unit_at(packet[1], read_u32(packet, 2));
             place(unit, read_u16(packet, 6), read_u16(packet, 8));
             if (unit.type == 0) unit.mode = -1;   // a player's respawn (C->S 0x41 -> 0x15 in town)
-            if (unit.type == 0 && unit.id == self_id) { self_x = host_x = unit.x; self_y = host_y = unit.y; reassigned = true; spot_heard_ms = steady_ms(); }
+            if (unit.type == 0 && unit.id == self_id) { self_x = host_x = unit.x; self_y = host_y = unit.y; reassigned = true; spot_heard_ms = steady_ms(); own_places.clear(); own_place.settle(); }
         }
         break;
     case 0x0f:   // a unit to x, y: the command (1 walk, 0x17 run), s[0], s[1] the target, from the correction (FUN_0045cd40)
@@ -434,6 +436,7 @@ auto NetGame::handle(const d2d::net::Bytes& packet) -> void {
                 host_x = float(spot.x);
                 host_y = float(spot.y);
                 spot_heard_ms = steady_ms();
+                own_places.push_back({ spot.x, spot.y });
                 continue;
             }
             const auto known = units.find(key(0, spot.id));
@@ -450,6 +453,7 @@ auto NetGame::handle(const d2d::net::Bytes& packet) -> void {
             host_x = own->x;
             host_y = own->y;
             spot_heard_ms = steady_ms();
+            own_places.push_back(d2d::net::d2gs::host_place(own->x, own->y, own->dx, own->dy));
             stat_changes.push_back({ 6, std::int64_t(own->life) << 8, false });
             stat_changes.push_back({ 8, std::int64_t(own->mana) << 8, false });
             stat_changes.push_back({ 10, std::int64_t(own->stamina) << 8, false });
@@ -461,6 +465,8 @@ auto NetGame::handle(const d2d::net::Bytes& packet) -> void {
             host_x = float(own->x);
             host_y = float(own->y);
             spot_heard_ms = steady_ms();
+            const auto behind = d2d::net::d2gs::s2c::own_goal(packet).value_or(std::pair<std::uint16_t, std::uint16_t>{});
+            own_places.push_back({ own->x, own->y, behind.first, behind.second });
             if (packet[0] == 0x96) walked_ms = steady_ms();
             // Whole points; stats 6 / 8 / 10 take them << 8 (FUN_0045d4b0).
             if (own->life) stat_changes.push_back({ 6, std::int64_t(*own->life) << 8, false });
@@ -961,6 +967,8 @@ auto NetGame::handle(const d2d::net::Bytes& packet) -> void {
     case 0x3e:   // an item's stat (FUN_0045e130)
         if (const auto heard = d2d::net::d2gs::s2c::item_stat(packet); heard && d2d::client::item_stat_heard(own_items, *heard)) item_stats.push_back(*heard);
         break;
+    case 0x8f:   // the pong: our ping's time (0x44ce04)
+        set_ping(steady_ms() - pinged_ms);
         break;
     case 0x63:   // the waypoint menu's open (FUN_0045e670): +1 its object, then our waypoints
         if (const auto list = d2d::net::d2gs::s2c::waypoint_list(packet)) {
@@ -1016,6 +1024,13 @@ auto NetGame::heading_to(float subtile_x, float subtile_y, float reach) const ->
     return walk_sent_ms != 0 && walk_goal_x < 0 && std::hypot(walk_to_x - subtile_x, walk_to_y - subtile_y) <= reach && !heard_after_walk();
 }
 
+auto NetGame::answer_place(int x, int y, int mode, bool free) -> void {
+    own_place.hold(!free);
+    for (const auto& place : std::exchange(own_places, {}))
+        if (own_place.heard(place, { x, y }, mode, ping_ms, steady_ms()))
+            send_plain({ d2d::net::d2gs::c2s::where_i_am(std::uint16_t(x), std::uint16_t(y)) });
+}
+
 auto NetGame::swap_weapons() -> void {
     if (session.state() != d2d::net::JoinState::InGame) return;
     item_traffic_ms = steady_ms();                                // the hands' items change places (items_quiet)
@@ -1041,12 +1056,14 @@ auto NetGame::skill_at(int skill, bool left, float subtile_x, float subtile_y, s
     if (session.state() != d2d::net::JoinState::InGame || subtile_x < 0 || subtile_y < 0) return;
     select(skill, left, item);
     send({ d2d::net::d2gs::c2s::skill_at(left, std::uint16_t(subtile_x), std::uint16_t(subtile_y)) });
+    own_place.skill_sent(steady_ms());
 }
 
 auto NetGame::skill_on(int skill, bool left, int type, std::uint32_t id, std::uint32_t item, bool stand) -> void {
     if (session.state() != d2d::net::JoinState::InGame) return;
     select(skill, left, item);
     send({ d2d::net::d2gs::c2s::skill_on(left, std::uint32_t(type), id, stand) });
+    own_place.skill_sent(steady_ms());
 }
 
 auto NetGame::interact(int type, std::uint32_t id) -> void {

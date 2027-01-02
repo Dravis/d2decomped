@@ -393,6 +393,38 @@ others are corrected from three players on. d2d: `near_positions` and `drifted`
 `ponytail:` note). `tools/emu/near_player_packet.py` (--mutation-check, 2026-12-30) builds packets with
 the host's code and gives them to the client's; tests/test_near_positions.cpp reads the same ones.
 
+### Where we are
+
+The host says where it has our player in 0x95, 0x96, 0x18 and, where it sends it, 0x16. Our client never takes that
+spot. Each goes to the correction `FUN_004804e0` (net-packets.md "Position correction"), which for our own player:
+
+- does nothing for a zero x or y, or dead (mode 0 or 0x11);
+- does nothing when neither axis is more than a tolerance off: 3 standing outside a town (mode 1), 7 running (mode 3),
+  5 in any other mode, plus (ping + 50) >> 7;
+- does nothing either when the two are under 10 apart and we're nearer to the packet's second spot than to the host's.
+  That spot is x + dx, y + dy, where the host writes its place less its path's end (`FUN_00548760`): the end mirrored
+  behind it, not the end. 0x16 has none;
+- else sends C->S 0x5f {u16 x, u16 y}, our spot, when the client has a room there (`FUN_00463740`, `FUN_00619da0`).
+
+It asks nothing about a town or a skill. The sender drops a packet the same as the last within 200 ms (`FUN_00478350`);
+there is no other limit than the host's word, which comes at most every 20 frames when our life, mana or stamina
+changes and at least every 100 once we've moved (`FUN_0052d980`).
+
+The host's answer (`FUN_0054cd50`; the distance is the larger axis + half the smaller, `FUN_006417f0`):
+
+| When | What it does |
+|---|---|
+| a skill in use, dead, or under 5 off | nothing |
+| 15 to 45 off, without state 0x6c | moves its player to our spot (`FUN_0054cb10` finds the way, `FUN_0054cc40` moves it and sets state 0x6c for 125 frames, 1500 or more when it's done often); our client isn't told. If it can't: S->C 0x15 with its own spot, and we snap back |
+| 5 to 14, over 45, or in state 0x6c | walks it to our spot, running when it runs (`FUN_005809d0`); nothing when it has a target unit |
+
+d2d: `sends_place` and `OwnPlace` (components/net/d2gs/own_place.hpp), `NetGame::answer_place`, asked by
+ClientSession::walk. Different, as d2d's client plays few of the skills that move the player and walks the host's
+player to NPCs and objects itself: nothing is sent after a skill until a word of the host's 2 s later has us in place,
+nor while its player is being walked elsewhere or a trade or talk is open. d2d's own way back to the host's spot (15
+subtiles off for 2 s, standing) stays for those, and for a host that hasn't come to us 10 s after the first 0x5f.
+Checked: `tools/emu/own_place.py --mutation-check` (client and host), tests/test_joined_place.cpp.
+
 ### Adding and removing a unit for a client
 
 - `FUN_00538410` (ECX client, EDX unit): returns quietly when the unit is the
@@ -1313,7 +1345,7 @@ Game.cpp and Clients.cpp, read in game.exe 2026-12-30:
 
 | Functions | What | In d2d |
 |---|---|---|
-| `FUN_0044ce60`, `FUN_0044ce70` | the last ping's round trip `DAT_007a04a4` (the overlay, and a few subtiles on our own player's tolerance, 0x480574) and its average, halved into the next 0x6d | measures none; its own player goes back to the host's spot by its own rule (session/walk.cpp) |
+| `FUN_0044ce60`, `FUN_0044ce70` | the last ping's round trip `DAT_007a04a4` (the overlay, and a few subtiles on our own player's tolerance, 0x480574) and its average, halved into the next 0x6d | the last one's round trip, for the tolerance alone (`NetGame::set_ping`, "Where we are"); no average |
 | `FUN_0044dc80` | `DAT_007a04f4` := ECX, 0x01's expansion byte (0x45c8b0); the end and credits screens read it | the character's save and `NetGame::game_flags` |
 | `FUN_0044e040` | whether a (start, length) pair of ticks still runs; `0x7a0684`'s is the time the disconnect message stays up | character select shows the reason (`lan_lost`, NetGame) |
 | `FUN_0052c8e0`, `FUN_0052cbe0` | the gates of 0x69 (client state 4) and 0x6e (the id not in the table) | `Host::Client`'s `joined` and `leaving` |

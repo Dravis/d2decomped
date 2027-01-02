@@ -125,7 +125,8 @@ Outside it: another player snaps (`FUN_00463180`); a monster re-paths
 from where it is to the reported point (`FUN_00650c60`); the own player
 is **never snapped**: the client sends C→S 0x5f with where it thinks it
 is, and the server walks it there, resyncs it (`FUN_0054cb10` /
-`FUN_0054cc40`) or, for a big gap, reassigns it (S→C 0x15).
+`FUN_0054cc40`) or, when it can't at 15 to 45 off, reassigns it (S→C 0x15):
+net-join.md "Where we are".
 
 ## Server → client, by subject
 
@@ -1069,7 +1070,7 @@ flood. Raw send `FUN_0052ae50`; the server's dispatcher `FUN_0054d750`
 | 07 / 0e | 9 | the same, no approach (shift **(?)**) | approach 0 | the same |
 | 09, 0a / 10, 11 | 9 | the same, held (0a / 11 held + no approach) | as 06, 07 / 0d, 0e | the same |
 | 53 / 54 run / walk | 1 | — | `54c940` / `54c990` | `cmd::Run` |
-| 5f where I am | 5 | u16 x, u16 y | `54cd50`: within 4 walks there; 0xf..0x2e resyncs; farther reassigns | **none** |
+| 5f where I am | 5 | u16 x, u16 y | `54cd50`: under 5 off nothing; 0xf..0x2d moves its player there, or 0x15 if it can't; else walks it there (net-join.md "Where we are") | none: its host takes no position. Joined: `NetGame::answer_place` |
 
 The skill packets carry **no skill id**: the server uses the skill last
 put on that button with 0x3c. The client picks the id in `FUN_00461700`

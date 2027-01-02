@@ -11,6 +11,7 @@
 #include "panels/party.hpp"
 
 #include <combat.hpp>
+#include <d2gs/own_place.hpp>
 #include <d2gs/s2c.hpp>
 #include <d2gs/s2c_units.hpp>
 #include <d2s_items.hpp>
@@ -152,6 +153,13 @@ struct NetGame {
     auto nearest(int type, int cls, float subtile_x, float subtile_y, float within) const -> const Unit*;
     // The host moved us (0x15: a warp, a waypoint, a correction): once.
     auto take_reassign() -> bool { return std::exchange(reassigned, false); }
+    // The host's words of our spot since the last call, answered with ours (C->S 0x5f) where game.exe's client would:
+    // (x, y) our act subtiles, `mode` our PlrMode row. Not `free`: dropped, the host's player is walked elsewhere on purpose.
+    auto answer_place(int x, int y, int mode, bool free) -> void;
+    // Whether the host leaves our spot unanswered, or may be moving us itself (d2gs/own_place.hpp).
+    [[nodiscard]] auto place_refused() const -> bool { return own_place.refused(steady_now()); }
+    auto set_ping(std::uint32_t round_trip_ms) -> void { ping_ms = round_trip_ms; }   // as the last 0x8f has it (0x7a04a4)
+    auto went_to_host() -> void { own_place.settle(); }   // our player put at the host's spot
     // The host killed us (0x0d, our unit's command 8: dying): once.
     auto take_death() -> bool { return std::exchange(died, false); }
     // 0x69, then up to a second for the host to close.
@@ -326,6 +334,9 @@ private:
     static constexpr std::uint32_t kSilentMs = 20000;
     const d2d::d2s::ItemTables* item_tables = nullptr;
     bool reassigned = false;
+    std::vector<d2d::net::d2gs::HostPlace> own_places;   // the host's words of our spot (0x16 / 0x18 / 0x95 / 0x96), till answer_place
+    d2d::net::d2gs::OwnPlace own_place;
+    std::uint32_t pinged_ms = 0, ping_ms = 0;  // when the last 0x6d went, and how long its 0x8f took (0x7a04a0, 0x7a04a4)
     std::vector<d2d::net::Bytes> when_still;   // held till the host's player stops (or 3 s)
     std::uint32_t still_since_ms = 0;          // when the first of them was held
     std::uint32_t item_traffic_ms = 0;         // the last item packet sent or heard of ours (items_quiet)

@@ -129,7 +129,16 @@ auto ClientSession::walk(const Mouse& mouse, bool over_ui, Audio& audio, std::ui
                     level = world.level;
                 }
             }
-            // The host's player is the truth: d2d's walked on where the host's
+            // The host's words of our spot, answered with ours when they're too far off, as game.exe's client does.
+            // Not while the host's player is walked to an NPC or an object on its own, or must stand for an item's use.
+            if (level) {
+                constexpr int kStand = 1, kRun = 3, kOther = 5;     // PlrMode: NU (not in a town), RN; the tolerance is one for the rest
+                const bool free = !world.fight.dead() && net_operate == 0 && frame_ms >= net_moving_until && !net_game->holding()
+                    && net_trade_pending < 0 && net_interact_pending < 0 && !net_game->trade_npc && !net_chat_npc;
+                const int mode = hero.player.walking ? (view.running ? kRun : kOther) : hero.pmode < 0 && !d2d::rules::level_ids::is_town(level->id) ? kStand : kOther;
+                net_game->answer_place(int((hero.player.x + float(level->world_x)) * 5.f), int((hero.player.y + float(level->world_y)) * 5.f), mode, free);
+            }
+            // A host that won't come to us (place_refused) is the truth: d2d's walked on where the host's
             // couldn't (a door only d2d opened, a wall the host's path won't
             // take); 2 s that far apart and d2d goes back to where the host has us.
             // Counted from when d2d stops: mid-walk the host's place (0x95 / 0x96,
@@ -139,10 +148,11 @@ auto ClientSession::walk(const Mouse& mouse, bool over_ui, Audio& audio, std::ui
                 const float back_x = net_game->host_x / 5.f - float(level->world_x), back_y = net_game->host_y / 5.f - float(level->world_y);
                 if (hero.player.walking || drift < 15.f || back_x < 0 || back_y < 0 || back_x >= float(level->ds1.width()) || back_y >= float(level->ds1.height())) net_drift_ms = 0;
                 else if (net_drift_ms == 0) net_drift_ms = frame_ms;
-                else if (frame_ms - net_drift_ms > 2000) {
+                else if (frame_ms - net_drift_ms > 2000 && net_game->place_refused()) {
                     d2d::log::info("net: {:.0f} subtiles from the host's player; back to it", drift);
                     hero.player.x = back_x; hero.player.y = back_y; hero.player.walking = false; hero.interact_npc = -1;
                     net_drift_ms = 0;
+                    net_game->went_to_host();
                 }
             }
             // The host killed us: d2d's death plays (DT, DD, the corpse); a

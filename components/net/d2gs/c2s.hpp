@@ -419,6 +419,12 @@ inline auto unit_position(std::uint32_t type, std::uint32_t id, std::uint32_t x,
     put_u8(out, 0x59); put_u32(out, type); put_u32(out, id); put_u32(out, x); put_u32(out, y);
     return out;
 }
+// 0x5f: where our own player is, when the host's word of it is too far off (FUN_004785d0; own_place.hpp).
+inline auto where_i_am(std::uint16_t x, std::uint16_t y) -> Bytes {
+    Bytes out;
+    put_u8(out, 0x5f); put_u16(out, x); put_u16(out, y);
+    return out;
+}
 // 0x32: buy the stock item `item` from NPC `npc` at `cost`; flags 0 (a real
 // client's buy of a potion, page 4: no tab in them), 0x80000000 fill.
 inline auto buy(std::uint32_t npc, std::uint32_t item, std::uint32_t flags, std::uint32_t cost) -> Bytes {
