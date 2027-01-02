@@ -16,6 +16,7 @@
 #include "render/world_view.hpp"
 #include "scene.hpp"
 #include "session/autosave.hpp"
+#include "session/host_units.hpp"
 #include "session/item_reconcile.hpp"
 #include "session/lan_ignore.hpp"
 #include "session/lan_left.hpp"
@@ -206,6 +207,7 @@ auto ClientSession::walk(const Mouse& mouse, bool over_ui, Audio& audio, std::ui
                 if (std::getenv("D2D_NET_STATS")) d2d::log::info("net stat {} = {}", change.id, value);
             }
             net_game->stat_changes.clear();
+            for (const auto& heard : std::exchange(net_game->item_stats, {})) d2d::client::item_stat_shown(hero.character.items, hero.held, net_game->own_items, heard);
             // What the host put in our bags (a pick-up, a buy): where the host put
             // it, so it keeps matching the host's item.
             for (auto& item : net_game->picked) {

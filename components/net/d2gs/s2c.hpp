@@ -123,7 +123,7 @@ struct UnitCommand {
     std::optional<std::pair<std::uint32_t, std::uint8_t>> party_life;   // a player's 0x0d: its id, the life byte
 };
 
-// 0x0c hit, 0x0d stop, 0x0e object state, 0x0f / 0x10 move to x, y / a unit, the monster's 0x67 / 0x68.
+// 0x0c hit, 0x0d stop, 0x0e object state, 0x0f / 0x10 move to x, y / a unit, the monster's 0x67 / 0x68, its stop 0x6d.
 auto unit_command(std::span<const std::uint8_t> packet) -> std::optional<UnitCommand>;
 
 // 0x18: the own player's life, mana, stamina (whole points), regeneration and place.

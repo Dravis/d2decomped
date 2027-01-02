@@ -12,6 +12,7 @@
 
 #include <combat.hpp>
 #include <d2gs/s2c.hpp>
+#include <d2gs/s2c_units.hpp>
 #include <d2s_items.hpp>
 #include <ignore_list.hpp>
 #include <join.hpp>
@@ -232,6 +233,7 @@ struct NetGame {
     // add). The client takes them each frame.
     struct StatChange { int id = 0; std::int64_t value = 0; bool add = false; };
     std::vector<StatChange> stat_changes;
+    std::vector<d2d::net::d2gs::s2c::ItemStat> item_stats;   // our items' as the host sets them (0x3e), for the client to take
     // Our scroll and tome skills' counts as the host sets them (0x22): Skills.txt id, count.
     std::vector<std::pair<int, int>> tome_counts;
     struct ObjectMode { std::uint32_t id = 0; int mode = 0; };
