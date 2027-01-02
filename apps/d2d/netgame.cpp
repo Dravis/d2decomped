@@ -94,6 +94,13 @@ constexpr std::uint32_t kFollowRepathMs = 80;
 NetGame::NetGame(d2d::net::JoinSession joined, d2d::net::TcpConnection socket, const std::filesystem::path& log_path)
     : session(std::move(joined)), connection(std::move(socket)), log(log_path, used_ids()) {}
 
+auto NetGame::over(d2d::net::JoinSession session, d2d::net::TcpConnection connection, const std::filesystem::path& log_path,
+                   const d2d::d2s::ItemTables* item_tables) -> std::unique_ptr<NetGame> {
+    std::unique_ptr<NetGame> game(new NetGame(std::move(session), std::move(connection), log_path));
+    game->item_tables = item_tables;
+    return game;
+}
+
 auto NetGame::join(const std::string& host, const std::filesystem::path& game_exe, std::vector<std::uint8_t> save,
                    const std::filesystem::path& log_path, int timeout_ms, const d2d::d2s::ItemTables* item_tables, bool auto_party,
                    std::vector<std::pair<int, int>> send_bits, std::vector<std::array<std::uint8_t, 16>> monster_parts,
@@ -105,9 +112,8 @@ auto NetGame::join(const std::string& host, const std::filesystem::path& game_ex
     if (!session) return std::unexpected(JoinError{ session.error() });
     auto connection = d2d::net::TcpConnection::connect(host, 4000, 5000);
     if (!connection) return std::unexpected(JoinError{ connection.error(), true });
-    std::unique_ptr<NetGame> game(new NetGame(std::move(*session), std::move(*connection), log_path));
+    auto game = over(std::move(*session), std::move(*connection), log_path, item_tables);
     game->language = language;
-    game->item_tables = item_tables;
     game->auto_party = auto_party;
     game->stat_send_bits = std::move(send_bits);   // before the first 0xaa: join pumps the world in
     if (!ignore_file.empty()) game->ignored.open(ignore_file);   // and the first 0x26 (FUN_00611560 reads it as it's made)
@@ -499,6 +505,7 @@ auto NetGame::handle(const d2d::net::Bytes& packet) -> void {
             if (traded) std::erase_if(trade.ours, [&](const auto& offered) { return std::uint32_t(offered.id) == id; });
             if ((action == 4 || action == 0xe) && (traded || id == picking || (buying && !own_items.contains(id)))) {
                 picked.push_back(parsed->item);
+                picked.back().id = int(id);                            // till the client gives it its own: its sockets' items follow
                 picking = 0;
                 buying = false;
             }
@@ -516,16 +523,27 @@ auto NetGame::handle(const d2d::net::Bytes& packet) -> void {
                     return held.location == fresh.location && held.panel == fresh.panel && held.column == fresh.column && held.row == fresh.row && held.slot == fresh.slot;
                 });
             }
-            // 0x4c2540, 0x4c2ad0, 0x4c3e00, 0x4c4130, 0x4c43e0: into the bags, the belt or the hand.
-            own_items[id] = std::move(parsed->item);
+            // 0x4c2540, 0x4c2ad0, 0x4c3e00, 0x4c4130, 0x4c43e0: into the bags, the belt or the hand, or used up.
+            d2d::client::own_item_heard(own_items, trade.ours, store_items, id, action, std::move(parsed->item));
         }
         break;
     }
     case 0x9d: {  // an item owned by a unit: +8 owner type, +9 owner id, the item from +13
-        if (size < 14 || !item_tables || packet[8] != 0) break;
+        constexpr int kPlayer = 0, kItem = 4;
+        if (size < 14 || !item_tables || (packet[8] != kPlayer && packet[8] != kItem)) break;
         const std::uint32_t id = read_u32(packet, 4), owner = read_u32(packet, 9);
         auto parsed = d2d::d2s::parse_net_item(std::as_bytes(std::span(packet)).subspan(13), *item_tables);
         if (!parsed) { log.note("item " + std::to_string(id) + " (0x9d action " + std::to_string(packet[1]) + ") didn't parse"); break; }
+        if (packet[8] == kItem) {                                     // in one of its sockets (action 0x13), right after the item itself
+            for (auto& got : picked)                                  // the client hasn't taken it yet: its copy too
+                if (got.id == int(owner) && int(got.socketed_items.size()) < got.sockets) got.socketed_items.push_back(parsed->item);
+            if (picked_to_hand && picked_to_hand->first == owner && int(picked_to_hand->second.socketed_items.size()) < picked_to_hand->second.sockets)
+                picked_to_hand->second.socketed_items.push_back(parsed->item);
+            const auto heard = [&](auto& items) { return d2d::client::socketed_heard(items, owner, d2d::d2s::Item(parsed->item)); };
+            if (!heard(own_items) && !heard(store_items))
+                static_cast<void>(std::ranges::any_of(units, [&](auto& entry) { return heard(entry.second.worn); }));   // none: an item on the ground
+            break;
+        }
         if (owner == self_id) {                                       // a trade's hand-over frees it (item_reconcile.cpp)
             item_traffic_ms = steady_ms();
             d2d::client::own_item_heard(own_items, trade.ours, store_items, id, packet[1], std::move(parsed->item));

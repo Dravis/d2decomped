@@ -77,7 +77,6 @@ std::uint32_t host_match(const d2d::d2s::Item& local, const std::unordered_map<s
 //   FUN_004c3920: 0x80 FUN_004c3760, 0x40 FUN_004c35f0; 0x9c's 0xd, FUN_004c40d0, FUN_004c3f60 the grid's; 0x10,
 //   FUN_004c45c0, FUN_004c44d0 the belt's); a new one in the hand (0x16, FUN_004c2340; 0x9c's 0x12, FUN_004c20b0);
 //   the weapon switch (0x17, FUN_004c3b00); one told again where it lies (0x9c's 0xa, FUN_004c3b30).
-// ponytail: NetGame stores 0x9c's items as sent without asking here, so one used up in the belt stays till its place is taken.
 void own_item_heard(std::unordered_map<std::uint32_t, d2d::d2s::Item>& host, std::vector<d2d::d2s::Item>& offered,
                     std::unordered_map<std::uint32_t, d2d::d2s::Item>& theirs, std::uint32_t id, int action, d2d::d2s::Item&& item) {
     constexpr int kOutOfGrid = 5, kOverOtherHand = 7, kOffBody = 8, kOutOfBelt = 0xf;
@@ -102,7 +101,6 @@ void own_item_heard(std::unordered_map<std::uint32_t, d2d::d2s::Item>& host, std
 
 // The host sends each filled socket's item after the item, first to last, whenever it sends the item again too
 // (item-units-verified.md), and the client puts it at the end of the item's own list (FUN_004c4990).
-// ponytail: NetGame skips a 0x9d whose owner is an item, so nothing asks here yet and an item it hears has empty sockets.
 bool socketed_heard(std::unordered_map<std::uint32_t, d2d::d2s::Item>& items, std::uint32_t parent, d2d::d2s::Item&& socketed) {
     const auto found = items.find(parent);
     if (found == items.end()) return false;

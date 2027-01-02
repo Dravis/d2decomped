@@ -107,6 +107,9 @@ struct NetGame {
                      std::vector<std::pair<int, int>> send_bits = {}, std::vector<std::array<std::uint8_t, 16>> monster_parts = {},
                      std::uint8_t language = 0, const std::filesystem::path& ignore_file = {})
         -> std::expected<std::unique_ptr<NetGame>, JoinError>;
+    // The same over a connection already made, its join not begun (a test's).
+    static auto over(d2d::net::JoinSession session, d2d::net::TcpConnection connection, const std::filesystem::path& log_path,
+                     const d2d::d2s::ItemTables* item_tables) -> std::unique_ptr<NetGame>;
 
     // What arrived, the ping when due, units walked on by `elapsed_ms`.
     auto pump(std::uint32_t now_ms, std::uint32_t elapsed_ms) -> void;
