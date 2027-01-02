@@ -37,9 +37,13 @@ The only other per-superunique test is FUN_005a1650 (su 37 → Fanaticism).
 
 ## Act 1 superuniques
 
-FUN_005a49b0's switch has only one Act 1 case: hcIdx 6, the Countess (stat
+FUN_005a49b0's switch has only one Act 1 case: hcIdx 6, the Countess (state
 0x76, quest 5, special AI 0xd). The Cow King (0x27) gets quest 4. Every
-other Act 1 superunique works from its data alone:
+other Act 1 superunique works from its data alone. State 0x76 is States.txt
+118, corpse_noselect, one of the `udead` states no corpse search takes
+(FUN_0063a770): the Countess's body, Shenk's (0x2a) and Blood Raven's are
+never raised, exploded or redeemed (d2d `Monster::udead`).
+
 
 - Bishibosh, Bonebreak, Coldcrow, Rakanishu, Treehead, Griswold, Pitspawn,
   Flamespike, Boneash, the Smith and Corpsefire need only their mods

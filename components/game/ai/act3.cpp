@@ -45,7 +45,7 @@ struct Act3Ai : ThinkCtx {
         const int fetish_base = bin_base(0x8d), blowgun_base = bin_base(0x18c);
         int closest = std::numeric_limits<int>::max();
         for (const int pack_index : near_order([&](const Monster& other) {
-                 return &other != &monster && !other.gone && other.mode == "DD" && !other.corpse_used && !other.shatter;
+                 return &other != &monster && other.usable_corpse();
              })) {
             const auto& other = pack[std::size_t(pack_index)];
             const int base = base_of(other);

@@ -4,6 +4,8 @@
 // with a udead state, shatter (107) among them. The chill's end
 // (LAB_0057ad80) takes shatter off only while the unit lives (0x57ada5),
 // so a monster that dies chilled keeps it; the REAL Fight::monster_states.
+// State 118 (corpse_noselect) is another: FUN_005a49b0 and FUN_005b1cf0 put
+// it on the Countess, Shenk and Blood Raven as they're made.
 // Needs the game data.
 
 #include <ai.hpp>
@@ -13,9 +15,12 @@
 #include <fight.hpp>
 #include <gamedata.hpp>
 #include <gamedata_load.hpp>
+#include <monsters.hpp>
 #include <rules.hpp>
+#include <uniques.hpp>
 #include <world.hpp>
 
+#include <array>
 #include <cassert>
 #include <cstdio>
 #include <cstdlib>
@@ -67,6 +72,22 @@ int main() try {
     assert(world.fight.monsters[2].usable_corpse());
     world.fight.monsters[2].corpse_used = true;
     assert(!world.fight.monsters[2].usable_corpse());
+    // SuperUniques rows 6 (the Countess), 42 (Shenk), 0 (Bishibosh), then Blood Raven (MonStats 0x10b), dead.
+    const auto body = [&](int type, int super) {
+        Monster monster = make_monster(*data, type, world.actor->player.x + 3.f, world.actor->player.y, rng, 0);
+        if (type == int(data->mon_bin[0x10b])) {                 // an act boss: as the room's spawns are made (spawn_monsters)
+            const std::array<d2d::rules::Spawn, 1> spawns{ { { .type = type } } };
+            monster = std::move(spawn_monsters(*data, spawns, {}, rng, 0).front());
+        }
+        if (super >= 0) make_boss(*data, monster, d2d::rules::Boss::superunique, {}, super, 0, 0, monster.seed, 1);
+        monster.hit_points = 0;
+        monster.mode = "DD";
+        return monster.usable_corpse();
+    };
+    const auto super_body = [&](int super) { return body(data->superuniques[std::size_t(super)].type, super); };
+    const bool countess = super_body(6), shenk = super_body(0x2a), bishibosh = super_body(0), blood_raven = body(int(data->mon_bin[0x10b]), -1);
+    std::printf("usable: Countess %d, Shenk %d, Bishibosh %d, Blood Raven %d\n", int(countess), int(shenk), int(bishibosh), int(blood_raven));
+    if (countess || shenk || blood_raven || !bishibosh) return 1;
     std::printf("usable_corpse: ok\n");
     return 0;
 } catch (const std::exception& error) {

@@ -80,7 +80,7 @@ struct Act4Ai : ThinkCtx {
     // align == 0 (FUN_006259b0) within aip6 squared.
     void regurgitator() {
         const auto [found, found_squared] = nearest_kin([&](const Monster& other) {
-            return !other.gone && (other.mode == "DT" || other.mode == "DD") && !other.corpse_used && !other.shatter
+            return !other.gone && (other.mode == "DT" || other.mode == "DD") && !other.udead()
                 && other.align == 0 && other.type >= 0 && std::size_t(other.type) < game_data.monsters.types.size()
                 && game_data.monsters.types[std::size_t(other.type)].soft;
         }, input.aip[5] * input.aip[5], true);

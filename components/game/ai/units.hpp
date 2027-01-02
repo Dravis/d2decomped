@@ -514,9 +514,9 @@ struct Monster {
     // Vision's / Cloak's 10, Terror's / Howl's 11) or its MonAI row's other
     // think (`other`, rules::ai_toggle), its map AI's points (subtiles),
     // `half_freeze`: the act boss / superunique FUN_00639db0(unit, 0x76, 1)
-    // call (Blood Raven, the Countess), which sets state 118
+    // call (Blood Raven, the Countess, Shenk), which sets state 118
     // (corpse_noselect, FUN_00625a70's state bits), not stat 0x76: nothing
-    // reads it for a freeze.
+    // reads it for a freeze. It's a `udead` state: no one takes its corpse.
     d2d::rules::Rng seed;
     int special = 0;
     bool other = false;
@@ -544,8 +544,10 @@ struct Monster {
     [[nodiscard]] bool alive() const { return hit_points > 0 && !gone && mode != "DT" && mode != "DD"; }
     // A corpse the corpse searches take (FUN_0063a770, 0x63a770: no `udead`
     // state on it): not gone, in DD, not used (raised, eaten, exploded: corpse_used
-    // stands for revive / corpseexp / redeemed), not shattered (state 107).
-    [[nodiscard]] bool usable_corpse() const { return !gone && mode == "DD" && !corpse_used && !shatter; }
+    // stands for revive / corpseexp / redeemed), not shattered (state 107), not
+    // one of those made with corpse_noselect (half_freeze).
+    [[nodiscard]] bool udead() const { return corpse_used || shatter || half_freeze; }
+    [[nodiscard]] bool usable_corpse() const { return !gone && mode == "DD" && !udead(); }
     [[nodiscard]] bool targetable() const { return alive() && killable && !buried && !aloft && !riding && !rising && !away; }   // unit flags 0xe: not a buried maggot, a vulture aloft, a riding imp, an unkillable one
     [[nodiscard]] bool takes_blow() const { return targetable() && align != 2; }   // Fight::land's test: a converted one is no foe (FUN_00554200)
     // The cursor drops it (FUN_00466870 -> FUN_00465c60, cursor-units.md): in town

@@ -4225,6 +4225,7 @@ void make_boss(const GameData& game_data, Monster& monster, d2d::rules::Boss kin
         monster.aura = aura.skill; monster.aura_lvl = aura.level;
     }
     if (super == 6) { monster.half_freeze = true; monster.special = 0xd; }   // FUN_005a49b0 case 6, the Countess: FUN_00639db0(0x76) (state 118), FUN_005b0e00(0xd)
+    if (super == 0x2a) monster.half_freeze = true;                          // its case 0x2a, Shenk: state 118 alone
     if (super >= 0 && std::size_t(super) < game_data.superuniques.size()) monster.npc.name = game_data.superuniques[std::size_t(super)].name;
     else if (kind == d2d::rules::Boss::unique) monster.npc.name = unique_name(game_data, name_seed);
     else if (kind == d2d::rules::Boss::champion) {                      // "Champion Zombie", "Ghostly Fallen" (FUN_004ac870)

@@ -66,7 +66,7 @@ struct Act2Ai : ThinkCtx {
             const auto& other = pack[std::size_t(pack_index)];
             if (other.gone) continue;
             if (!d2d::rules::friends(monster.align, other.align) || other.align == 2) continue;
-            if (other.corpse_used || other.shatter) continue;
+            if (other.udead()) continue;
             if (other.type < 0 || std::size_t(other.type) >= game_data.monsters.types.size()) continue;
             const auto& other_type = game_data.monsters.types[std::size_t(other.type)];
             if (!(radament ? other_type.undead : other_type.low_undead)) continue;

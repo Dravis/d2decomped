@@ -52,7 +52,7 @@ struct Act1Ai : ThinkCtx {
         const int shaman_base = bin_base(0x3a);
         const bool is_unique = unique(monster);
         const auto corpse_for = [&](const Monster& other) {
-            if (&other == &monster || other.gone || other.mode != "DD" || other.corpse_used || other.shatter) return false;
+            if (&other == &monster || !other.usable_corpse()) return false;
             const int off_x = subtile(other.unit.x) - x, off_y = subtile(other.unit.y) - y;
             if (!is_unique) {
                 return other.leader == int(self)

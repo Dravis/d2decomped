@@ -91,7 +91,7 @@ struct Act5Ai : ThinkCtx {
         minion_search(0, 0x271);
         corpse = first_near([&](const Monster& other) {
             const int off_x = subtile(other.unit.x) - x, off_y = subtile(other.unit.y) - y;
-            return !other.gone && other.mode == "DD" && !other.corpse_used && !other.shatter
+            return other.usable_corpse()
                 && other.type >= 0 && std::size_t(other.type) < game_data.monsters.types.size()
                 && game_data.monsters.types[std::size_t(other.type)].corpse_sel && off_x * off_x + off_y * off_y <= 100;
         });

@@ -848,7 +848,7 @@ diff_drlg.py game`. Kurast needed nothing new. Travincal:
   0x14, uber (0x2c0) 22, 30, 17, 8, 6; Diablo 22 + quest 0x17, uber
   (0x2c1) 22, 8, 6; the Summoner (0xfa) quest 0xc, flag 0x800,
   FUN_00573570; Izual 22 + quest 0x16, uber (0x2c2) 6, 18; Blood Raven 12,
-  22, quest 2, stat 0x76; the Maggot Queen 23, 22; the Fire Golem
+  22, quest 2, state 0x76; the Maggot Queen 23, 22; the Fire Golem
   FUN_005a4850(0x1f, 0); the bone prisons (0x154..0x157) flag 0x20000;
   the Smith 22; fetish11 (0x197) quest 0x11; Hephasto (0x199) quest 0x18;
   the prison door (0x1b2) quest 0x20; Nihlathak (0x20e) 22 + quest 0x22;

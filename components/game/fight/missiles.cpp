@@ -2384,7 +2384,7 @@ auto Fight::radament_redeems(std::uint32_t now_ms) -> void {
             for (auto& monster : monsters) {
                 if (monster.type < 0 || std::size_t(monster.type) >= game_data->monsters.types.size()) continue;
                 const auto* type_info = &game_data->monsters.types[std::size_t(monster.type)];
-                if (type_info->no_aura || monster.alive() || monster.mode != "DD" || !type_info->corpse_sel || monster.corpse_used || monster.shatter) continue;
+                if (type_info->no_aura || monster.alive() || monster.mode != "DD" || !type_info->corpse_sel || monster.udead()) continue;
                 if (!d2d::rules::area_reach(monster.unit.x.subtile() - at_x, monster.unit.y.subtile() - at_y, radius)
                     || !aura_takes(*redemption, monster, missile.x, missile.y, monster.align == 2)) continue;
                 if (left != 1 && missile.seed && int((*missile.seed)(100)) >= chance) continue;
@@ -2413,7 +2413,7 @@ auto Fight::redemption_pulse(const d2d::rules::Skill& skill, int lvl, bool merc,
         for (auto& monster : monsters) {
             if (monster.type < 0 || std::size_t(monster.type) >= game_data->monsters.types.size()) continue;
             const auto& type_info = game_data->monsters.types[std::size_t(monster.type)];
-            if (type_info.no_aura || monster.alive() || monster.mode != "DD" || !type_info.corpse_sel || monster.corpse_used || monster.shatter) continue;
+            if (type_info.no_aura || monster.alive() || monster.mode != "DD" || !type_info.corpse_sel || monster.udead()) continue;
             if (!d2d::rules::area_reach(monster.unit.x.subtile() - origin_x, monster.unit.y.subtile() - origin_y, radius)
                 || !aura_takes(skill, monster, caster.x, caster.y, monster.align == 2)) continue;
             if (int(seed(100)) >= calc_at(skill.calc[0])) continue;
