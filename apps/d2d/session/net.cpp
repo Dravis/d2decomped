@@ -684,7 +684,7 @@ auto ClientSession::net_items(const Command& command) -> bool {
             else if (id) net_game->send_items({ c2s::use_item(id, std::uint16_t((hero.player.x + float(level->world_x)) * 5.f), std::uint16_t((hero.player.y + float(level->world_y)) * 5.f)) });
         } else if (const auto* belt_use = std::get_if<cmd::UseBelt>(&command)) {
             const auto found = std::ranges::find_if(hero.character.items, [&](const Item& item) { return item.location == item_location::kBelt && item.column == belt_use->slot; });
-            if (found != hero.character.items.end()) if (const auto id = host(&*found)) net_game->send_items({ c2s::use_belt(id) });
+            if (found != hero.character.items.end()) if (const auto id = host(&*found)) net_game->send_items({ c2s::use_belt(id, belt_use->merc && hero.character.header.expansion()) });   // FUN_00498a90
         } else if (const auto* to_cursor = std::get_if<cmd::ToCursor>(&command)) {
             const auto* item = local(to_cursor->item);
             if (const auto id = host(item)) {
