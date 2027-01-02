@@ -427,7 +427,7 @@ auto NetGame::handle(const d2d::net::Bytes& packet) -> void {
         }
         break;
     case 0x16:   // the near players' places, ours among them (45d2e0)
-        // ponytail: one within the drift but walled off from its spot is moved there too (4806ad); no map here.
+        // ponytail: one within the drift is moved there too when it and its spot are both off the screen (4806ad); no view here.
         for (const auto& spot : d2d::net::d2gs::near_positions(packet)) {
             if (spot.type != 0 || spot.x == 0 || spot.y == 0) continue;
             if (spot.id == self_id) {

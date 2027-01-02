@@ -386,10 +386,10 @@ By default no host sends it: the flush `FUN_0052e320` calls `FUN_0052da00` only 
 The client's handler (0x45d2e0; a count of 0 is fatal, line 0x855) looks each entry's unit up
 (`FUN_00463990`) and corrects it with `FUN_004804e0(unit, x, y, 0, 0, 0)`: nothing for a zero x
 or y or a dying or dead unit (`FUN_00464820`); another player is moved when more than 15 subtiles off
-on either axis, or nearer but walled off from the spot, and a walk goes on from there
+on either axis, or nearer with both it and the spot off the screen (`FUN_004dbf20`), and a walk goes on from there
 (`FUN_00463180`). With two players near, #111 leaves only the client's own in the list, so the
 others are corrected from three players on. d2d: `near_positions` and `drifted`
-(components/net/d2gs/near_positions.hpp), `NetGame::handle` case 0x16; the walled-off case isn't done (a
+(components/net/d2gs/near_positions.hpp), `NetGame::handle` case 0x16; the off-screen case isn't done (a
 `ponytail:` note). `tools/emu/near_player_packet.py` (--mutation-check, 2026-12-30) builds packets with
 the host's code and gives them to the client's; tests/test_near_positions.cpp reads the same ones.
 
