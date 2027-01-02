@@ -80,6 +80,7 @@ auto World::seal_boss(const Level& where, int superunique, int x, int y) -> bool
         const int minion = game_data->monsters.types[std::size_t(row.type)].minion[0] >= 0 ? game_data->monsters.types[std::size_t(row.type)].minion[0] : row.type;
         const int lead_x = boss.unit.x.subtile(), lead_y = boss.unit.y.subtile();
         const int leader = fight.add_monster(std::move(boss), &where);
+        count_unique(*game_data, fight.spawning, where);
         for (int i = 0; i < count; ++i) {
             const auto spot = spawn_near(where, minion, lead_x, lead_y, { 3 });   // FUN_005b23c0 at radius 3 (rings to 9 off): none where nowhere fits
             if (!spot) continue;

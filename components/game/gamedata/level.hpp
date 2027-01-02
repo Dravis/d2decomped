@@ -425,6 +425,8 @@ std::optional<d2d::drlg::Outdoor::RoomSeed> level_room(const Level& level, std::
 bool keep_camp_seeds(const GameData& game_data, const Level& level, Spawning::LevelState& state);
 // The level's own monster of MonStats `row`'s family.
 int level_monster(const GameData& game_data, const Level& level, int row);
+// A unique made on the level outside its rooms' population: one of those its later rooms count.
+void count_unique(const GameData& game_data, Spawning& spawning, const Level& level);
 // FUN_0061b130(room, x, y): the spawn area id (record +0x28) at (x, y)
 // cells as seen from the room holding (from_x, from_y): that room if it
 // holds the point, else the first of its near list that does, any level

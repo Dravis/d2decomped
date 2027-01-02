@@ -1472,6 +1472,12 @@ void ObjectRooms::save(Spawning& spawning) const {
     if (std::size_t(level.id) < spawning.regions.size()) spawning.regions[std::size_t(level.id)] = region;
 }
 
+// FUN_005a0320 from FUN_005a09e0: the region's uniques (+0x2c8), which FUN_005be020 holds to MonUMin and MonUMax as a room
+// still to come up populates.
+void count_unique(const GameData& game_data, Spawning& spawning, const Level& level) {
+    if (game_data.builder) ++rooms_of(game_data, spawning, level).pop.uniques;
+}
+
 // At build time: the room flags FUN_00552560 reads. Every unit has a room:
 // game.exe never makes a preset unit no room takes (drlg.md "Units off
 // every room"), nor does level_room_tiles.

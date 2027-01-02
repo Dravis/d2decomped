@@ -648,6 +648,9 @@ id, x, y, mode) — fastcall, id / x / y / mode on the stack:
   random unique's are the fixed 3..6. Each is placed by FUN_005b23c0 →
   FUN_005b2a00 at radius 3 round the leader (rings of 3 subtiles, see Room
   population) and flagged minion (+0x16 |= 0x10).
+  One made for a quest counts among the level's uniques (region +0x2c8,
+  FUN_005a0320) as a room's own does, so the rooms still to come up make
+  one random unique fewer where MonUMax is reached (`count_unique`).
 - **Act 1's presets** use (tools survey of every Act 1 LvlPrest file):
   place_fallen 76, place_fallenshaman 118 (the Blood Moor's Fallen Camp 1 /
   2 and Tree Fill, cave themes, cottages, the ruin), place_champion 16,
