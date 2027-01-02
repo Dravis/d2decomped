@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // test-links: game
-// Where a quest's boss and its minions stand (World::seal_boss: FUN_005a09e0, then FUN_005a0c00's FUN_005b23c0 at 3
-// of it): each off the walls, the players and the units there already, by its own shape, so nobody of Baal's waves, a
+// Where a quest's boss, its minions and its company stand (World::seal_boss: FUN_005a09e0, then FUN_005a0c00's
+// FUN_005b23c0 at 3 of it, then FUN_005a49b0's own): each off the walls, the players and the units there already, by its own shape, so nobody of Baal's waves, a
 // seal's or Nihlathak's shares a spot. (A size-3 boss ringed at 3 subtiles is counted only: its minions walk off.)
 // Needs the game data; SKIPs without it.
 #include <ai/units.hpp>
@@ -73,12 +73,12 @@ int main() try {
     auto world = std::make_unique<World>(&*data, -1, -1);
     world->enter(character);
 
-    constexpr int kThrone = 131, kSanctuary = 108, kSeeds = 40;
-    struct Where { int level, superunique; };
+    constexpr int kThrone = 131, kSanctuary = 108, kHalls = 124, kSeeds = 40;
+    struct Where { int level, superunique, company = 0; };
     Packed total;
     int made = 0, asked = 0;
-    for (const auto& [level_id, superunique] : { Where{ kThrone, 61 }, Where{ kThrone, 62 }, Where{ kThrone, 63 }, Where{ kThrone, 64 }, Where{ kThrone, 65 },
-                                                 Where{ kSanctuary, 0x24 }, Where{ kSanctuary, 0x25 }, Where{ kSanctuary, 0x26 } }) {
+    for (const auto& [level_id, superunique, company] : { Where{ kThrone, 61 }, Where{ kThrone, 62, 10 }, Where{ kThrone, 63 }, Where{ kThrone, 64 }, Where{ kThrone, 65 },
+                                                 Where{ kSanctuary, 0x24 }, Where{ kSanctuary, 0x25 }, Where{ kSanctuary, 0x26 }, Where{ kHalls, 0x3c, 20 } }) {
         const auto* level = data->level(level_id);
         if (!level) { std::printf("FAIL: no level %d\n", level_id); return 1; }
         // The open floor nearest the level's middle, the player within a room of it.
@@ -103,7 +103,7 @@ int main() try {
                     count, kSeeds, wave.overlaps, wave.same_spot, wave.walled_in);
         total.overlaps += wave.overlaps; total.same_spot += wave.same_spot; total.walled_in += wave.walled_in;
         made += count;
-        asked += kSeeds * (1 + row.min_grp);
+        asked += kSeeds * (1 + row.min_grp + company);
     }
     // Baal sends a wave from his own think's mark: the wave joins the list he's in once the list is walked (eve_update).
     const auto* throne = data->level(kThrone);

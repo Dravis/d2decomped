@@ -425,6 +425,9 @@ std::optional<d2d::drlg::Outdoor::RoomSeed> level_room(const Level& level, std::
 bool keep_camp_seeds(const GameData& game_data, const Level& level, Spawning::LevelState& state);
 // The level's own monster of MonStats `row`'s family.
 int level_monster(const GameData& game_data, const Level& level, int row);
+// What superunique `superunique` brings besides its minions: MonStats rows in the order made, each within `radius` of it.
+struct Company { std::vector<int> rows; int radius = 4; };
+Company superunique_company(const GameData& game_data, const Level& level, int superunique, d2d::rules::Rng& own);
 // A unique made on the level outside its rooms' population: one of those its later rooms count.
 void count_unique(const GameData& game_data, Spawning& spawning, const Level& level);
 // FUN_0061b130(room, x, y): the spawn area id (record +0x28) at (x, y)

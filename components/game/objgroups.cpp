@@ -776,28 +776,9 @@ struct ObjectRooms {
             for (int count = own(sup->max_grp - sup->min_grp + 1) + sup->min_grp + more; count > 0; --count)   // FUN_005a0c00: a draw even when MinGrp == MaxGrp
                 if (int at_x, at_y; put(minion, spot_x, spot_y, 3, false, at_x, at_y)) { made(minion, at_x, at_y); tag(spawns->size() - 1, Boss::minion, mods); }   // its mods' inits, flag 0 (FUN_0058f380)
             own.next();                                                 // FUN_005a0ce0: its name seed (data +0x14), unused for a superunique
-            // FUN_005a49b0 by its hcIdx, the units it makes (each FUN_005b23c0
-            // round it, in its group: FUN_005b24e0 count times): Radament's (10)
-            // rand(5) + 2 skeleton5s on his own seed, then a skeleton mage of each
-            // element (276, 382, 385, 389), radius 4; Shenk's (0x2a) 20 minion1s
-            // within 20; Nihlathak's (0x3c) 20 of the level's own minion
-            // (FUN_0063ec70) within 10; Baal Subject 2's (0x3e) 10 skmage_cold3s
-            // within 20. The other cases bind quests and states (the world's
-            // quests, ai.cpp's Countess).
-            std::vector<int> company;
-            int radius = 4;
-            if (superunique == 10) {
-                company.assign(std::size_t(own(5) + 2), int(game_data.mon_bin[4]));
-                for (const int hc_idx : { 0x114, 0x17e, 0x181, 0x185 }) company.push_back(int(game_data.mon_bin[std::size_t(hc_idx)]));
-            } else if (superunique == 0x2a) {
-                company.assign(20, int(game_data.mon_bin[0x1c5])); radius = 20;
-            } else if (superunique == 0x3c) {
-                company.assign(20, level_monster(game_data, level, int(game_data.mon_bin[0x1c5]))); radius = 10;
-            } else if (superunique == 0x3e) {
-                company.assign(10, int(game_data.mon_bin[0x17d])); radius = 20;
-            }
-            for (const int company_row : company)
-                if (int at_x, at_y; put(company_row, spot_x, spot_y, radius, false, at_x, at_y)) made(company_row, at_x, at_y);
+            const auto company = superunique_company(game_data, level, superunique, own);
+            for (const int company_row : company.rows)
+                if (int at_x, at_y; put(company_row, spot_x, spot_y, company.radius, false, at_x, at_y)) made(company_row, at_x, at_y);
             return;
         }
         party(row, own, spot_x, spot_y);
@@ -1470,6 +1451,35 @@ void ObjectRooms::save(Spawning& spawning) const {
     spawning.tomb_symbols = tomb_symbols;
     spawning.marker_records.larzuk_made = larzuk_made;
     if (std::size_t(level.id) < spawning.regions.size()) spawning.regions[std::size_t(level.id)] = region;
+}
+
+// FUN_005a49b0's switch on the SuperUniques hcIdx (the row's own number in every shipped row), the cases that make units,
+// each FUN_005b23c0 round the boss once its minions are there: Radament's (10) rand(5) + 2 skeleton5s on his own seed,
+// then a skeleton mage of each element (276, 382, 385, 389), within 4; Shenk's (0x2a) 20 minion1s within 20;
+// Nihlathak's (0x3c) 20 of the level's own minion (FUN_0063ec70) within 10; Baal Subject 2's (0x3e, Achmel) 10
+// skmage_cold3s within 20. The same on every difficulty. None is flagged a minion or takes the boss's mods; all but
+// Radament's are in its group (FUN_005b24e0: Fight::add_monster). The other cases make no unit: they bind quests (the
+// world's kills) and set states (ai.cpp's Countess).
+Company superunique_company(const GameData& game_data, const Level& level, int superunique, d2d::rules::Rng& own) {
+    Company company;
+    const auto bring = [&](std::size_t count, std::size_t hc_idx) {
+        if (hc_idx < game_data.mon_bin.size()) company.rows.insert(company.rows.end(), count, int(game_data.mon_bin[hc_idx]));
+    };
+    if (superunique == 10) {
+        bring(std::size_t(own(5) + 2), 4);
+        for (const std::size_t hc_idx : { 0x114, 0x17e, 0x181, 0x185 }) bring(1, hc_idx);
+    } else if (superunique == 0x2a) {
+        bring(20, 0x1c5);
+        company.radius = 20;
+    } else if (superunique == 0x3c) {
+        bring(20, 0x1c5);
+        for (int& row : company.rows) row = level_monster(game_data, level, row);
+        company.radius = 10;
+    } else if (superunique == 0x3e) {
+        bring(10, 0x17d);
+        company.radius = 20;
+    }
+    return company;
 }
 
 // FUN_005a0320 from FUN_005a09e0: the region's uniques (+0x2c8), which FUN_005be020 holds to MonUMin and MonUMax as a room

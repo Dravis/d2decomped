@@ -92,6 +92,16 @@ auto World::seal_boss(const Level& where, int superunique, int x, int y) -> bool
             follower.leader = leader;                                 // its leader the seal's boss (FUN_0058f380: the group it joins)
             fight.add_monster(std::move(follower), &where);
         }
+        // Its company, past the minions (Nihlathak's, Baal Subject 2's): plain monsters in its group.
+        const auto company = superunique_company(*game_data, where, superunique, own);
+        for (const int type : company.rows) {
+            const auto spot = spawn_near(where, type, lead_x, lead_y, { company.radius });
+            if (!spot) continue;
+            const auto [near_x, near_y] = *spot;
+            auto follower = make_monster(*game_data, type, near_x, near_y, fight.rng, diff, true, fight.game_players(), where.id, d2d::rules::Rng{ fight.spawning.game.next() }, fight.spawning.region(where.id));
+            follower.leader = leader;
+            fight.add_monster(std::move(follower), &where);
+        }
         d2d::log::info("{} comes (superunique {})", row.name, superunique);
         return true;
     }

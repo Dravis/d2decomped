@@ -105,19 +105,23 @@ mods: rec.Mod1..Mod3 (+0xc..), stop at 0, skip 0x18; 0x1e (aura) -> remember
 FUN_005a2120(game, u, 1)          // mod callbacks (table 0x73c008) + minions (FUN_005a0c00)
 if aura: FUN_005a1650(1)
 switch rec.hcIdx (+8):
-  6    Countess:  FUN_00639db0(u, stat 0x76, 1)          // item_halffreezeduration
+  6    Countess:  FUN_00639db0(u, 0x76, 1)               // state 118, corpse_noselect
                   FUN_005436b0(5)                         // quest-bind a1q5
                   FUN_005b0e00(monsterdata+0x28, 0xd)     // special AI 0xd, table 0x73d358 + 0xd*0x10
-  10   Radament:  (difficulty+2) x FUN_005b23c0(4,1,4,0x40); then 0x114, 0x17e, 0x181, 0x185
+  10   Radament:  (rand(5) + 2, his own seed) x FUN_005b23c0(4,1,4,0x40); then 0x114, 0x17e, 0x181, 0x185
   0x1a,0x1b,0x1d  quest 0x13 + FUN_00545b50
   0x24..0x26      quest 0x17
   0x27 Cow King:  FUN_005436b0(4)                         // quest-bind a1q4 (kill check, 5.4)
-  0x2a            FUN_005b24e0(0x1c5,1,0x14,0x14,0); quest 0x1f; FUN_00545b50; stat 0x76
+  0x2a            FUN_005b24e0(0x1c5,1,0x14,0x14,0); quest 0x1f; FUN_00545b50; state 0x76
   0x2b..0x2d      quest 0x23 + FUN_00545b50
   0x3c            FUN_0058f030; FUN_005b24e0(FUN_0063ec70(level,0x1c5),1,10,0x14,0x40); quest 0x22
   0x3e            FUN_005b24e0(0x17d,1,0x14,10,0x40)
 FUN_005a4850(0x16, 1)             // MonUMod 22 "questcomplete" for every case, including the default
 ```
+
+`tools/emu/superunique_company.py` runs this switch for every row. The
+once-a-game bit stops no quest's boss but the seals': rows 42..45, 60 and
+61..65 (Shenk, the Ancients, Nihlathak, Baal's waves) have Stacks set.
 
 No other Act 1 superunique (Bishibosh, Bonebreak, Coldcrow, Rakanishu, Treehead,
 Griswold, Pitspawn, Flamespike, Boneash, the Smith, Corpsefire) has a hardcoded
@@ -449,7 +453,7 @@ if d+0x118 and !d+0x119: FUN_005417d0(7, game+0xa8 + 10)
 
 Countess:
 
-- Bound to q5 by FUN_005a49b0, with stat 0x76 = 1 and AI 0xd.
+- Bound to q5 by FUN_005a49b0, with state 0x76 and AI 0xd.
 - Completion, `FUN_00594dd0(game, player)`: if the player lacks q5 bits 0 and 1,
   is in level 0x19 (25) and q5 exists, it sets bit 0 and bit 13 (FUN_00545290 /
   FUN_00545200 first).
@@ -521,7 +525,7 @@ Gaps, most important first:
    - `difficulty` extra random mods (FUN_005a0600); mod 0x18 skipped; aura 0x1e
      via FUN_005a1650.
    - MonUMod 22 (questcomplete) on every superunique.
-   - hcIdx 6, the Countess: stat 0x76 = 1, AI 0xd, bind to q5.
+   - hcIdx 6, the Countess: state 0x76 on, AI 0xd, bind to q5.
    - hcIdx 0x27, the Cow King: bind to q4.
    - The gamedata.cpp comment "the Countess, the Smith ... aren't built" is half
      wrong: the Smith has no special case.

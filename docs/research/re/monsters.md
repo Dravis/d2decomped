@@ -626,10 +626,23 @@ id, x, y, mode) — fastcall, id / x / y / mode on the stack:
   evil hut leader (0x210, FUN_0054df80) makes object 562 (Dummy: a 5x5
   block in mode 0) after its party. A cage (object 473, InitFn 62) makes
   a5q2's five prisoners as it's made (monster-ai.md).
-- **A superunique's company** (FUN_005a49b0 by its hcIdx, each through
-  FUN_005b23c0 in its group): Radament (10), Shenk (0x2a: 20 minion1s
-  within 20), Nihlathak (0x3c: 20 of the level's minion within 10), Baal
-  Subject 2 (0x3e: 10 skmage_cold3s within 20).
+- **A superunique's company** (FUN_005a49b0's switch on hcIdx, once its
+  minions stand; FUN_005b23c0 round it, each in mode 1): Radament (10)
+  `rand(5) + 2` skeleton5s on his own seed, then one skeleton mage of each
+  element, within 4; Shenk (0x2a) 20 minion1s within 20; Nihlathak (0x3c)
+  20 of the level's own minion (FUN_0063ec70: the Halls of Vaught's
+  minion6) within 10; Achmel the Cursed (0x3e, Baal's second wave) 10
+  skmage_cold3s within 20. The same number on every difficulty. They are
+  plain monsters: not flagged minion, none of the boss's mods, their own
+  life, AI, experience and drops. All but Radament's join the boss's group
+  (FUN_005b24e0 → FUN_0058f030, FUN_0058f100). d2d: `superunique_company`,
+  for the rooms' population and for a quest's boss (`World::seal_boss`);
+  `tools/emu/superunique_company.py` runs the whole switch, and with
+  `--live` counts who stands there in a game of game.exe's. So on Normal /
+  Nightmare / Hell Nihlathak comes with 20 and Achmel's wave is 14 / 15 /
+  16 strong. The Throne's next wave waits for the mages too: BaalThrone's
+  think (FUN_005ef320) looks for any other living monster of his side
+  within 64, whoever made it.
 - **FUN_0054e2a0**: fallen1 in level 6 (Black Marsh) → 0x14 (fallen2); in
   7, 12, 16 (Tamoe Highland, the Pit) → 0x15 (fallen3). fallenshaman1 in
   6 / 7 → 0x3b; 12 / 16 → 0x3c.
@@ -641,7 +654,7 @@ id, x, y, mode) — fastcall, id / x / y / mode on the stack:
   mods as in "Champions and uniques", then per SuperUniques Class (the
   record's +8) a few specials (the Countess, the Smith, Griswold's …:
   cases 6, 10, 0x1a..0x1d, 0x24..0x27, 0x2a..0x2d, 0x3c, 0x3e — spawn
-  their company or set quest state; not traced one by one), and MonUMod 22
+  their company or set quest state: preset-specials.md 1.4), and MonUMod 22
   (questcomplete) for all. **Minions** (FUN_005a2120 → FUN_005a0c00):
   `MinGrp + rand(MaxGrp − MinGrp + 1)` of MonStats minion1 (+0x26, else
   its own type), MinGrp and MaxGrp each + difficulty when both are set; a
